@@ -12,7 +12,7 @@ DERIVED_DATA_PATH=build/validation-derived scripts/build.sh CODE_SIGNING_ALLOWED
     SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES \
     2>&1 | tee build/validation/build.log | tail -20
 scripts/test.sh 2>&1 | tee build/validation/test.log | tail -40
-source scripts/worktree.sh com.quickshot.app Quickshot
+source scripts/worktree.sh com.hugocxl.quickshot Quickshot
 APP="build/validation-derived/$WT_HASH/Build/Products/Debug/Quickshot.app"
 test -x "$APP/Contents/MacOS/Quickshot"
 plutil -lint "$APP/Contents/Info.plist"

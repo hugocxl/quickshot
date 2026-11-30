@@ -3,7 +3,7 @@
 # Linked worktrees build with an isolated bundle id, display name, and DerivedData.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source scripts/worktree.sh com.quickshot.app Quickshot
+source scripts/worktree.sh com.hugocxl.quickshot Quickshot
 VERSION="$(sed -n 's/^## \([0-9][0-9.]*\) - .*/\1/p' CHANGELOG.md | head -1)"
 EXTRA=()
 if [ "$WT_IS_LINKED" = 1 ]; then

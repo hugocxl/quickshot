@@ -32,7 +32,7 @@ Website (self-contained in `website/`):
 cd website && npm ci && npm run build:site && npm run check:site
 ```
 
-Linked Git worktrees automatically get an isolated bundle ID (`com.quickshot.app-dev.<hash>`) and DerivedData so parallel worktrees never collide.
+Linked Git worktrees automatically get an isolated bundle ID (`com.hugocxl.quickshot-dev.<hash>`) and DerivedData so parallel worktrees never collide.
 
 ## Releases
 

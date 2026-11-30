@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 - 2026-11-30
+
+### Changed
+
+- The app's bundle ID is now com.hugocxl.quickshot, matching the other Hugo CXL apps.
+
 ## 1.3.0 - 2026-11-30
 
 ### Changed
