@@ -1,4 +1,4 @@
-// Check the built site in _site/: links, anchors, assets and the P9 page contract.
+// Check the built site in _site/: links, anchors, assets and the design system's page contract.
 // A small HTML tree parser is enough for the pages build-site.mjs writes. Artwork and
 // system assets are compared with the @hugocxl packages in node_modules.
 // Run from the repository root after node scripts/build-site.mjs.
@@ -82,7 +82,7 @@ for (const [name, doc] of docs) {
   const allIds = all(doc).map((el) => el.attrs.id).filter(Boolean);
   assert.equal(new Set(allIds).size, allIds.length, `${name}: duplicate id`);
 
-  // Every page is a plain P9 page with the shared masthead and footer.
+  // Every page is a plain design-system page with the shared masthead and footer.
   const head = find(doc, (el) => el.tag === "head")[0];
   const body = find(doc, (el) => el.tag === "body")[0];
   assert.ok(find(head, (el) => el.tag === "link" && el.attrs.rel === "stylesheet" && el.attrs.href === "system/ds.css").length, `${name}: ds.css`);
@@ -97,24 +97,40 @@ for (const [name, doc] of docs) {
   assert.ok(rest.at(-1).tag === "footer" && has(rest.at(-1), "ds-footer"), `${name}: footer last`);
   assert.deepEqual(rest.map((el) => el.tag), ["main", "footer"], `${name}: body is masthead, main, footer`);
 
+  // Masthead: wordmark, a nav of at most three icon items, one page link, the theme button.
+  // No sound switch, because the site does not load system/sounds.js.
   const linkList = (root) => find(root, (el) => el.tag === "a").map((a) => `${text(a).trim()} ${a.attrs.href}`);
+  assert.deepEqual(elements(first).map((el) => el.tag), ["a", "nav", "a", "button"], `${name}: masthead order`);
+  assert.ok(has(elements(first)[0], "ds-wordmark"), `${name}: wordmark`);
   assert.deepEqual(linkList(first), [
     "Quickshot ./",
     "Docs docs.html",
     "Changelog changelog.html",
     "GitHub https://github.com/hugocxl/quickshot",
+    "Download https://github.com/hugocxl/quickshot/releases",
   ]);
+  const nav = elements(first)[1];
+  assert.equal(nav.attrs["aria-label"], "Main", `${name}: nav label`);
+  const items = elements(nav).filter((el) => el.tag === "a");
+  assert.ok(items.length <= 3 && elements(nav).every((el) => el.tag === "a" || has(el, "ds-menu")), `${name}: at most three nav items`);
+  for (const item of items) {
+    const [glyph] = elements(item);
+    assert.ok(glyph?.tag === "svg" && has(glyph, "ds-icon") && item.children[0] === glyph, `${name}: nav item ${text(item)} starts with an icon`);
+  }
+  const current = find(first, (el) => el.attrs["aria-current"] === "page").map((el) => el.attrs.href);
+  assert.deepEqual(current, name === "index.html" ? [] : [name], `${name}: current nav item`);
+  assert.ok(!find(doc, (el) => has(el, "ds-sound") || "data-ds-sound" in el.attrs).length, `${name}: no sound switch without system/sounds.js`);
+  assert.ok(!find(doc, (el) => el.tag === "script" && /sounds\.js/.test(el.attrs.src ?? "")).length, `${name}: no sounds.js`);
   const theme = elements(first).at(-1);
   assert.ok(theme.tag === "button" && has(theme, "ds-theme") && "data-ds-theme" in theme.attrs && theme.attrs["aria-label"], `${name}: theme button`);
   assert.equal(elements(theme)[0]?.attrs["data-icon"], "contrast", `${name}: theme icon`);
-  assert.deepEqual(linkList(rest.at(-1)), [
-    "Tab https://hugocxl.github.io/tab/",
-    "Quickshot https://hugocxl.github.io/quickshot/",
-    "AgentKit https://hugocxl.github.io/agentkit/",
-    "GitHub https://github.com/hugocxl/quickshot",
-    "License https://github.com/hugocxl/quickshot/blob/main/LICENSE",
-    "@hugocxl https://github.com/hugocxl",
-  ]);
+  assert.ok(!find(doc, (el) => has(el, "ds-statement") || has(el, "ds-subnav")).length, `${name}: no components removed in 0.3`);
+
+  // The generic @hugocxl footer.
+  const footerLists = elements(rest.at(-1));
+  assert.deepEqual(footerLists.map((ul) => ul.tag), ["ul", "ul"], `${name}: footer lists`);
+  assert.equal(text(footerLists[0]).trim(), "© 2026 Hugo Corta", `${name}: footer copyright`);
+  assert.deepEqual(linkList(rest.at(-1)), ["GitHub https://github.com/hugocxl", "npm https://www.npmjs.com/~hugocxl"], `${name}: footer links`);
 
   // Accent budget, one filled button, one column.
   const accents = find(doc, (el) => has(el, "ds-accent") || has(el, "ds-dot"));
@@ -142,7 +158,8 @@ for (const [name, doc] of docs) {
     }
   }
   for (const img of find(body, (el) => el.tag === "img")) assert.ok(img.attrs.alt, `${name}: img alt`);
-  const words = text(body);
+  // The footer's copyright sign is a word, not an icon.
+  const words = text(body).replace("© 2026 Hugo Corta", "");
   assert.doesNotMatch(words, /[←-⇿⌀-⏿■-◿☀-➿⬀-⯿]|\p{Extended_Pictographic}/u, `${name}: symbol or emoji used as an icon`);
   for (const button of find(body, (el) => el.tag === "button")) {
     assert.ok(text(button).trim() || button.attrs["aria-label"], `${name}: button without a name`);
@@ -157,7 +174,7 @@ for (const [name, doc] of docs) {
 
 // ─── Recipe order ───────────────────────────────────────────────────────
 const component = (el) =>
-  has(el, "ds-statement") ? "statement"
+  has(el, "ds-hero") ? "hero"
   : has(el, "ds-title") ? "title"
   : has(el, "ds-meta") ? "meta"
   : has(el, "ds-section") ? "section"
@@ -169,7 +186,7 @@ const component = (el) =>
   : has(el, "ds-form") ? "form"
   : `?${el.tag}`;
 const recipes = {
-  "index.html": /^statement( meta)? section (figure-wide|figure-grid)( section)*( button| form)?$/,
+  "index.html": /^hero (figure-wide|figure-grid)( section| figure-wide| figure-grid)*( form)?$/,
   "docs.html": /^title( meta)? section( section| figure-wide)*$/,
   "changelog.html": /^title( section)? index$/,
 };
@@ -177,18 +194,26 @@ for (const [name, recipe] of Object.entries(recipes)) {
   const article = find(docs.get(name), (el) => el.tag === "article")[0];
   const sequence = elements(article).map(component).join(" ");
   assert.match(sequence, recipe, `${name} recipe order: ${sequence}`);
-  // The lead section has no heading; every later section has one.
+  // After a title the lead section has no heading; every other section has one.
   const sections = elements(article).filter((el) => has(el, "ds-section"));
-  assert.ok(!elements(sections[0]).some((el) => el.tag === "h2"), `${name}: lead section has no heading`);
-  for (const section of sections.slice(1)) assert.equal(elements(section)[0]?.tag, "h2", `${name}: section heading`);
+  const lead = elements(article)[0]?.tag === "hgroup" ? 1 : 0;
+  if (lead) assert.ok(!elements(sections[0]).some((el) => el.tag === "h2"), `${name}: lead section has no heading`);
+  for (const section of sections.slice(lead)) assert.equal(elements(section)[0]?.tag, "h2", `${name}: section heading`);
 }
 
-// Home: the version comes from the changelog, the action is the download.
+// Home: a hero with the eyebrow, one accent phrase in the headline, the download and the docs;
+// the version comes from the changelog.
 const home = docs.get("index.html");
 const [, latest] = readFileSync("../CHANGELOG.md", "utf8").match(/^## (\d+\.\d+\.\d+) /m);
-assert.match(text(find(home, (el) => has(el, "ds-meta"))[0]), new RegExp(`Version ${latest.replaceAll(".", "\\.")}`));
+assert.match(text(find(home, (el) => el.attrs.id === "native")[0]), new RegExp(`Version ${latest.replaceAll(".", "\\.")}`));
+const hero = find(home, (el) => has(el, "ds-hero"))[0];
+assert.deepEqual(elements(hero).map((el) => el.tag), ["p", "h1", "p", "p"], "home: hero parts");
+assert.ok(has(elements(hero)[0], "ds-eyebrow") && has(elements(hero)[3], "ds-actions"), "home: hero eyebrow and actions");
 assert.equal(find(home, (el) => has(el, "ds-accent")).length, 1, "home: one accent phrase");
-assert.equal(find(home, (el) => has(el, "ds-button"))[0].attrs.href, "https://github.com/hugocxl/quickshot/releases");
+assert.ok(has(elements(elements(hero)[1]).at(-1), "ds-accent"), "home: accent ends the headline");
+const [download, more] = elements(elements(hero)[3]);
+assert.ok(has(download, "ds-button") && download.attrs.href === "https://github.com/hugocxl/quickshot/releases", "home: download button");
+assert.ok(has(more, "ds-more") && more.attrs.href === "docs.html" && elements(more).at(-1)?.attrs["data-icon"] === "arrow-right" && more.children.at(-1).tag === "svg", "home: secondary button");
 const grid = find(home, (el) => has(el, "ds-grid"))[0];
 assert.equal(String(elements(grid).length), grid.attrs["data-columns"], "home: grid columns");
 
@@ -205,6 +230,8 @@ rows.forEach((row, i) => {
 const css = readFileSync("site.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i, "site.css: literal color");
 assert.doesNotMatch(css, /box-shadow|text-shadow|gradient|font-family|font-weight|border-radius:\s*\d|\d+px/i, "site.css: off-token style");
+assert.doesNotMatch(css, /mono|menlo|courier|consolas/i, "site.css: monospace");
+assert.doesNotMatch(css, /ds-masthead|ds-statement|ds-subnav|site-stack/, "site.css: restyles the masthead or a removed component");
 for (const [, property] of css.matchAll(/var\((--[\w-]+)/g)) assert.match(property, /^--ds-/, `site.css: ${property}`);
 
 console.log(`Site verified: ${pages.length} pages, ${links} local links, ${rows.length} changelog versions.`);

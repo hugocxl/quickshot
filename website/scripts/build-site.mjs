@@ -1,5 +1,5 @@
 // Build the GitHub Pages site from website/ into _site/.
-// Pages follow the P9 design system from @hugocxl/design-system, with Stroke icons
+// Pages follow the 0.3 design system from @hugocxl/design-system, with Stroke icons
 // from @hugocxl/icons and vectors from @hugocxl/vectors (npm devDependencies).
 // Run from the repository root after npm ci: node scripts/build-site.mjs
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -50,13 +50,13 @@ const vectors = await artwork("vector", vector);
 
 // ─── Templates ──────────────────────────────────────────────────────────
 const partial = (name) => read(`partials/${name}.html`).replace(/\n$/, "");
-function render(template, values) {
+function render(template, values, page) {
   const html = template
     .replace(/\{\{head ([^}]*)\}\}/, (_, args) => {
       const attributes = Object.fromEntries([...args.matchAll(/(\w+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
       return partial("head").replace(/\{\{(\w+)\}\}/g, (__, key) => attributes[key] ?? "");
     })
-    .replace("{{masthead}}", partial("masthead"))
+    .replace("{{masthead}}", partial("masthead").replace(`<a href="${page}">`, `<a href="${page}" aria-current="page">`))
     .replace("{{footer}}", partial("footer"))
     .replace(/\{\{icon ([\w-]+)\}\}/g, (_, name) => icons.get(name))
     .replace(/\{\{vector ([\w-]+)\}\}/g, (_, name) => vectors.get(name))
@@ -74,7 +74,7 @@ cpSync("../media/icon.png", `${out}/icon.png`);
 
 const values = { version: releases[0].version, changelog };
 for (const page of ["index.html", "docs.html", "changelog.html"]) {
-  writeFileSync(`${out}/${page}`, render(read(page), values));
+  writeFileSync(`${out}/${page}`, render(read(page), values, page));
 }
 writeFileSync(`${out}/.nojekyll`, "");
 console.log(`Built the Quickshot site for version ${releases[0].version} with ${releases.length} changelog entries.`);

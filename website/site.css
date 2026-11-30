@@ -1,8 +1,5 @@
-/* Quickshot site additions to the P9 design system. Only --ds-* properties are
+/* Quickshot site additions to the @hugocxl design system. Only --ds-* properties are
    used here: no new colors, fonts, sizes, weights, radii, shadows or gradients. */
-
-/* The single filled action keeps section spacing after the last section. */
-.ds-opening > .ds-button { margin-top: var(--ds-space-7) }
 
 /* The changelog index keeps section spacing after its lead. */
 .ds-section + .ds-index { margin-top: var(--ds-space-7) }

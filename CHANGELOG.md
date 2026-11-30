@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 - 2026-11-30
+
+### Changed
+
+- Move the website to the 0.3 design system, with the new icon nav bar and hero.
+
 ## 1.2.7 - 2026-11-24
 
 ### Fixed
