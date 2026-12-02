@@ -38,11 +38,7 @@ Linked Git worktrees automatically get an isolated bundle ID (`com.hugocxl.quick
 
 Commits follow `<Added|Changed|Removed|Improved|Fixed>: <One user-facing sentence.>` — `.githooks/` automatically updates `CHANGELOG.md` and creates the matching `vX.Y.Z` tag. Pushing to `main` validates, signs, notarizes, and publishes a universal ZIP and `.sha256` checksum to GitHub Releases.
 
-One-time secret setup:
-
-```sh
-scripts/setup-release-secrets.sh /path/DeveloperID.p12 --api-key /path/AuthKey_KEYID.p8 <issuer-id>
-```
+Signing and notarization credentials are shared by every macOS app and synced from one keychain entry with [`hugocxl/stack`'s `scripts/sync-apple-secrets.sh`](https://github.com/hugocxl/stack/blob/main/scripts/sync-apple-secrets.sh). Local release builds notarize with `NOTARY_KEYCHAIN_PROFILE=notary`.
 
 ## License
 

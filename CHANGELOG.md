@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 - 2026-12-02
+
+### Changed
+
+- Releases are signed with the new Developer ID certificate and notarized with the team API key.
+
 ## 1.4.0 - 2026-11-30
 
 ### Changed
