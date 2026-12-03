@@ -1,5 +1,5 @@
 // Stroke icons from @hugocxl/icons and vectors from @hugocxl/vectors, as the inline
-// markup the design system asks for, so they draw in ink through currentColor.
+// markup @hugocxl/design asks for, so they draw in ink through currentColor.
 // Shared by build-site.mjs and check-site.mjs.
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -20,5 +20,6 @@ export const vector = async (name) =>
     )
     .replace(/>\s+</g, "><");
 
-// The design system's system/ folder: ds.css, ds.js, theme.js, fonts and images.
-export const designSystem = join(dirname(createRequire(import.meta.url).resolve("@hugocxl/design-system/package.json")), "system");
+// The files the site serves from @hugocxl/design, copied into _site/design/.
+export const design = join(dirname(createRequire(import.meta.url).resolve("@hugocxl/design/package.json")), "dist");
+export const designFiles = ["design.css", "theme.js", "design.js"];

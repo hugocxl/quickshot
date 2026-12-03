@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 - 2026-12-03
+
+### Changed
+
+- The website now uses the new @hugocxl/design system with the system font and a simpler masthead.
+
 ## 1.5.0 - 2026-12-02
 
 ### Changed

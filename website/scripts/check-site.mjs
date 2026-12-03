@@ -1,11 +1,11 @@
 // Check the built site in _site/: links, anchors, assets and the design system's page contract.
 // A small HTML tree parser is enough for the pages build-site.mjs writes. Artwork and
-// system assets are compared with the @hugocxl packages in node_modules.
-// Run from the repository root after node scripts/build-site.mjs.
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+// the design files are compared with the @hugocxl packages in node_modules.
+// Run from website/ after npm run build:site.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
-import { designSystem, icon, vector } from "./site-artwork.mjs";
+import { design, designFiles, icon, vector } from "./site-artwork.mjs";
 
 const site = "_site";
 const pages = ["index.html", "docs.html", "changelog.html"];
@@ -41,12 +41,14 @@ const has = (element, name) => (element.attrs?.class ?? "").split(/\s+/).include
 const text = (node) => (node.text !== undefined ? node.text : (node.children ?? []).map(text).join(""));
 const find = (node, test) => all(node).filter(test);
 
-// The design system's files are copied verbatim, and its core assets are there.
-for (const path of ["ds.css", "ds.js", "theme.js"]) assert.ok(existsSync(join(designSystem, path)), `@hugocxl/design-system: no system/${path}`);
-for (const path of readdirSync(designSystem, { recursive: true }).map(String)) {
-  if (path.endsWith(".DS_Store") || !statSync(join(designSystem, path)).isFile()) continue;
-  assert.ok(readFileSync(join(designSystem, path)).equals(readFileSync(`${site}/system/${path}`)), `system/${path} differs from @hugocxl/design-system`);
+// _site/design holds @hugocxl/design's stylesheet and scripts verbatim, and nothing else:
+// no fonts, sounds or old system folder.
+assert.deepEqual(readdirSync(`${site}/design`).sort(), [...designFiles].sort(), "design: files");
+for (const file of designFiles) {
+  assert.ok(readFileSync(join(design, file)).equals(readFileSync(`${site}/design/${file}`)), `design/${file} differs from @hugocxl/design`);
 }
+assert.ok(!existsSync(`${site}/system`), "no system/ folder from @hugocxl/design-system");
+assert.deepEqual(readdirSync(site, { recursive: true }).map(String).filter((path) => /\.(woff2?|ttf|otf|mp3|wav|ogg|css)$/.test(path) && path !== "design/design.css"), [], "no fonts, sounds or extra stylesheets");
 
 // Every inlined icon and vector is exactly the package's artwork.
 const sources = new Map(pages.map((name) => [name, readFileSync(`${site}/${name}`, "utf8")]));
@@ -85,9 +87,9 @@ for (const [name, doc] of docs) {
   // Every page is a plain design-system page with the shared masthead and footer.
   const head = find(doc, (el) => el.tag === "head")[0];
   const body = find(doc, (el) => el.tag === "body")[0];
-  assert.ok(find(head, (el) => el.tag === "link" && el.attrs.rel === "stylesheet" && el.attrs.href === "system/ds.css").length, `${name}: ds.css`);
-  assert.ok(find(head, (el) => el.tag === "script" && el.attrs.src === "system/theme.js" && !el.attrs.type).length, `${name}: theme.js`);
-  assert.ok(find(head, (el) => el.tag === "script" && el.attrs.src === "system/ds.js" && el.attrs.type === "module").length, `${name}: ds.js`);
+  assert.ok(find(head, (el) => el.tag === "link" && el.attrs.rel === "stylesheet" && el.attrs.href === "design/design.css").length, `${name}: design.css`);
+  assert.ok(find(head, (el) => el.tag === "script" && el.attrs.src === "design/theme.js" && !el.attrs.type).length, `${name}: theme.js`);
+  assert.ok(find(head, (el) => el.tag === "script" && el.attrs.src === "design/design.js" && el.attrs.type === "module").length, `${name}: design.js`);
   assert.ok(find(head, (el) => el.tag === "title").length === 1, `${name}: title`);
   assert.ok(has(body, "ds"), `${name}: body.ds`);
   assert.equal(body.attrs["data-layout"], "plain", `${name}: plain layout`);
@@ -98,7 +100,6 @@ for (const [name, doc] of docs) {
   assert.deepEqual(rest.map((el) => el.tag), ["main", "footer"], `${name}: body is masthead, main, footer`);
 
   // Masthead: wordmark, a nav of at most three icon items, one page link, the theme button.
-  // No sound switch, because the site does not load system/sounds.js.
   const linkList = (root) => find(root, (el) => el.tag === "a").map((a) => `${text(a).trim()} ${a.attrs.href}`);
   assert.deepEqual(elements(first).map((el) => el.tag), ["a", "nav", "a", "button"], `${name}: masthead order`);
   assert.ok(has(elements(first)[0], "ds-wordmark"), `${name}: wordmark`);
@@ -107,24 +108,23 @@ for (const [name, doc] of docs) {
     "Docs docs.html",
     "Changelog changelog.html",
     "GitHub https://github.com/hugocxl/quickshot",
-    "Download https://github.com/hugocxl/quickshot/releases",
   ]);
   const nav = elements(first)[1];
   assert.equal(nav.attrs["aria-label"], "Main", `${name}: nav label`);
   const items = elements(nav).filter((el) => el.tag === "a");
-  assert.ok(items.length <= 3 && elements(nav).every((el) => el.tag === "a" || has(el, "ds-menu")), `${name}: at most three nav items`);
+  assert.ok(items.length <= 3 && elements(nav).every((el) => el.tag === "a"), `${name}: at most three nav items`);
   for (const item of items) {
     const [glyph] = elements(item);
     assert.ok(glyph?.tag === "svg" && has(glyph, "ds-icon") && item.children[0] === glyph, `${name}: nav item ${text(item)} starts with an icon`);
   }
   const current = find(first, (el) => el.attrs["aria-current"] === "page").map((el) => el.attrs.href);
   assert.deepEqual(current, name === "index.html" ? [] : [name], `${name}: current nav item`);
-  assert.ok(!find(doc, (el) => has(el, "ds-sound") || "data-ds-sound" in el.attrs).length, `${name}: no sound switch without system/sounds.js`);
-  assert.ok(!find(doc, (el) => el.tag === "script" && /sounds\.js/.test(el.attrs.src ?? "")).length, `${name}: no sounds.js`);
+  assert.ok(!find(doc, (el) => "data-ds-sound" in el.attrs || (el.tag === "script" && /sounds\.js/.test(el.attrs.src ?? ""))).length, `${name}: no sounds`);
   const theme = elements(first).at(-1);
   assert.ok(theme.tag === "button" && has(theme, "ds-theme") && "data-ds-theme" in theme.attrs && theme.attrs["aria-label"], `${name}: theme button`);
   assert.equal(elements(theme)[0]?.attrs["data-icon"], "contrast", `${name}: theme icon`);
-  assert.ok(!find(doc, (el) => has(el, "ds-statement") || has(el, "ds-subnav")).length, `${name}: no components removed in 0.3`);
+  const removed = ["ds-sound", "ds-menu", "ds-pager", "ds-form", "ds-input", "ds-note", "ds-dot", "ds-subnav", "ds-statement"];
+  assert.ok(!find(doc, (el) => removed.some((name) => has(el, name))).length, `${name}: no classes @hugocxl/design removed`);
 
   // The generic @hugocxl footer.
   const footerLists = elements(rest.at(-1));
@@ -133,9 +133,7 @@ for (const [name, doc] of docs) {
   assert.deepEqual(linkList(rest.at(-1)), ["GitHub https://github.com/hugocxl", "npm https://www.npmjs.com/~hugocxl"], `${name}: footer links`);
 
   // Accent budget, one filled button, one column.
-  const accents = find(doc, (el) => has(el, "ds-accent") || has(el, "ds-dot"));
-  assert.ok(accents.length <= 2, `${name}: accent budget`);
-  assert.ok(find(doc, (el) => has(el, "ds-dot")).every((dot) => has(dot.parent, "ds-label") && dot.parent.children.find((c) => c.tag) === dot), `${name}: dot leads a label`);
+  assert.ok(find(doc, (el) => has(el, "ds-accent")).length <= 2, `${name}: accent budget`);
   assert.ok(find(doc, (el) => has(el, "ds-button")).length <= 1, `${name}: one filled button`);
   const main = rest[0];
   const articles = find(main, (el) => el.tag === "article");
@@ -183,10 +181,9 @@ const component = (el) =>
   : has(el, "ds-index") ? "index"
   : has(el, "ds-table-scroll") ? "table"
   : has(el, "ds-button") ? "button"
-  : has(el, "ds-form") ? "form"
   : `?${el.tag}`;
 const recipes = {
-  "index.html": /^hero (figure-wide|figure-grid)( section| figure-wide| figure-grid)*( form)?$/,
+  "index.html": /^hero (figure-wide|figure-grid)( section| figure-wide| figure-grid)*$/,
   "docs.html": /^title( meta)? section( section| figure-wide)*$/,
   "changelog.html": /^title( section)? index$/,
 };
@@ -225,13 +222,5 @@ rows.forEach((row, i) => {
   assert.equal(find(row, (el) => el.tag === "time")[0].attrs.datetime, versions[i][2]);
   assert.equal(text(find(row, (el) => el.tag === "h3")[0]), `Version ${versions[i][1]}`);
 });
-
-// Site CSS stays inside the design system's tokens.
-const css = readFileSync("site.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i, "site.css: literal color");
-assert.doesNotMatch(css, /box-shadow|text-shadow|gradient|font-family|font-weight|border-radius:\s*\d|\d+px/i, "site.css: off-token style");
-assert.doesNotMatch(css, /mono|menlo|courier|consolas/i, "site.css: monospace");
-assert.doesNotMatch(css, /ds-masthead|ds-statement|ds-subnav|site-stack/, "site.css: restyles the masthead or a removed component");
-for (const [, property] of css.matchAll(/var\((--[\w-]+)/g)) assert.match(property, /^--ds-/, `site.css: ${property}`);
 
 console.log(`Site verified: ${pages.length} pages, ${links} local links, ${rows.length} changelog versions.`);

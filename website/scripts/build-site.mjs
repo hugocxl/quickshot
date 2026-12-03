@@ -1,9 +1,10 @@
 // Build the GitHub Pages site from website/ into _site/.
-// Pages follow the 0.3 design system from @hugocxl/design-system, with Stroke icons
+// Pages follow @hugocxl/design, with Stroke icons
 // from @hugocxl/icons and vectors from @hugocxl/vectors (npm devDependencies).
-// Run from the repository root after npm ci: node scripts/build-site.mjs
+// Run from website/ after npm ci: npm run build:site
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { designSystem, icon, vector } from "./site-artwork.mjs";
+import { join } from "node:path";
+import { design, designFiles, icon, vector } from "./site-artwork.mjs";
 
 const out = "_site";
 const read = (path) => readFileSync(path, "utf8");
@@ -68,8 +69,8 @@ function render(template, values, page) {
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-cpSync(designSystem, `${out}/system`, { recursive: true, filter: (path) => !path.endsWith(".DS_Store") });
-cpSync("site.css", `${out}/site.css`);
+mkdirSync(`${out}/design`);
+for (const file of designFiles) cpSync(join(design, file), `${out}/design/${file}`);
 cpSync("../media/icon.png", `${out}/icon.png`);
 
 const values = { version: releases[0].version, changelog };

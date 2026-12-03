@@ -1,5 +1,0 @@
-/* Quickshot site additions to the @hugocxl design system. Only --ds-* properties are
-   used here: no new colors, fonts, sizes, weights, radii, shadows or gradients. */
-
-/* The changelog index keeps section spacing after its lead. */
-.ds-section + .ds-index { margin-top: var(--ds-space-7) }
