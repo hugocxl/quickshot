@@ -78,4 +78,4 @@ for (const page of ["index.html", "docs.html", "changelog.html"]) {
   writeFileSync(`${out}/${page}`, render(read(page), values, page));
 }
 writeFileSync(`${out}/.nojekyll`, "");
-console.log(`Built the Quickshot site for version ${releases[0].version} with ${releases.length} changelog entries.`);
+console.log(`Built the Snapshot site for version ${releases[0].version} with ${releases.length} changelog entries.`);

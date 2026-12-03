@@ -104,10 +104,10 @@ for (const [name, doc] of docs) {
   assert.deepEqual(elements(first).map((el) => el.tag), ["a", "nav", "a", "button"], `${name}: masthead order`);
   assert.ok(has(elements(first)[0], "ds-wordmark"), `${name}: wordmark`);
   assert.deepEqual(linkList(first), [
-    "Quickshot ./",
+    "Snapshot ./",
     "Docs docs.html",
     "Changelog changelog.html",
-    "GitHub https://github.com/hugocxl/quickshot",
+    "GitHub https://github.com/hugocxl/snapshot",
   ]);
   const nav = elements(first)[1];
   assert.equal(nav.attrs["aria-label"], "Main", `${name}: nav label`);
@@ -209,7 +209,7 @@ assert.ok(has(elements(hero)[0], "ds-eyebrow") && has(elements(hero)[3], "ds-act
 assert.equal(find(home, (el) => has(el, "ds-accent")).length, 1, "home: one accent phrase");
 assert.ok(has(elements(elements(hero)[1]).at(-1), "ds-accent"), "home: accent ends the headline");
 const [download, more] = elements(elements(hero)[3]);
-assert.ok(has(download, "ds-button") && download.attrs.href === "https://github.com/hugocxl/quickshot/releases", "home: download button");
+assert.ok(has(download, "ds-button") && download.attrs.href === "https://github.com/hugocxl/snapshot/releases", "home: download button");
 assert.ok(has(more, "ds-more") && more.attrs.href === "docs.html" && elements(more).at(-1)?.attrs["data-icon"] === "arrow-right" && more.children.at(-1).tag === "svg", "home: secondary button");
 const grid = find(home, (el) => has(el, "ds-grid"))[0];
 assert.equal(String(elements(grid).length), grid.attrs["data-columns"], "home: grid columns");

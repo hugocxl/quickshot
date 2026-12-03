@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class ReleaseWorkflowTests(unittest.TestCase):
     def test_bootstrap_multi_commit_push_and_missing_bump(self):
-        with tempfile.TemporaryDirectory(prefix="quickshot-release-tests-") as directory:
+        with tempfile.TemporaryDirectory(prefix="snapshot-release-tests-") as directory:
             repo = Path(directory)
             shutil.copytree(ROOT / "scripts", repo / "scripts")
             env = dict(os.environ, GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.com",
@@ -31,7 +31,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
                 return run("git", "rev-parse", "HEAD")
 
             def section(version):
-                return f"## {version} - 2026-11-03\n\n### Changed\n\n- Improve Quickshot.\n"
+                return f"## {version} - 2026-11-03\n\n### Changed\n\n- Improve Snapshot.\n"
 
             run("git", "init", "-b", "main")
             (repo / "README.md").write_text("Existing unversioned app\n")

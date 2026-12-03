@@ -102,7 +102,7 @@ private final class KeyboardWorker: @unchecked Sendable {
                 controlLock.unlock()
             }
         }
-        thread.name = "Quickshot keyboard monitor"
+        thread.name = "Snapshot keyboard monitor"
         thread.qualityOfService = .userInteractive
         thread.start()
     }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 - 2026-12-03
+
+### Changed
+
+- Quickshot is now called Snapshot, keeping your save location when you upgrade.
+
 ## 1.7.1 - 2026-12-03
 
 ### Fixed

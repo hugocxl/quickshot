@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: quickshot-release
+  group: snapshot-release
   cancel-in-progress: false
 
 jobs:
@@ -19,9 +19,9 @@ jobs:
     # Review hugocxl/workflows' changes before moving the pin to a newer commit.
     uses: hugocxl/workflows/.github/workflows/reusable-release-macos.yml@e6386e4fea2fdd56ff3b06349e1ae48a7bcd3f20 # main, 2026-12-03
     with:
-      app-name: Quickshot
+      app-name: Snapshot
       timeout-minutes: 60
       artifact-paths: |
-        build/release/Quickshot-${RELEASE_VERSION}-universal.zip
-        build/release/Quickshot-${RELEASE_VERSION}-universal.zip.sha256
+        build/release/Snapshot-${RELEASE_VERSION}-universal.zip
+        build/release/Snapshot-${RELEASE_VERSION}-universal.zip.sha256
     secrets: inherit

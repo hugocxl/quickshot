@@ -6,7 +6,7 @@ SOURCES=(CommandChordDetector 'CommandChordDetector HotKeyManager' CapturePrevie
 TESTS=(CommandChord KeyboardAccess CapturePreviewLayout ScreenshotStorage)
 for index in "${!TESTS[@]}"; do
     files=()
-    for source in ${SOURCES[$index]}; do files+=("Quickshot/$source.swift"); done
+    for source in ${SOURCES[$index]}; do files+=("Snapshot/$source.swift"); done
     xcrun swiftc -swift-version 6 -warnings-as-errors -Onone "${files[@]}" \
         "Tests/${TESTS[$index]}Tests.swift" -o "build/tests/${TESTS[$index]}"
     "build/tests/${TESTS[$index]}"

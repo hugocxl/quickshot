@@ -3,10 +3,10 @@ import ScreenCaptureKit
 
 @main
 @MainActor
-final class QuickshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class SnapshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     static func main() {
         let application = NSApplication.shared
-        let delegate = QuickshotApp()
+        let delegate = SnapshotApp()
         application.setActivationPolicy(.accessory)
         application.delegate = delegate
         withExtendedLifetime(delegate) { application.run() }
@@ -29,6 +29,7 @@ final class QuickshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        SaveDestination.migrateFromFormerName()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         setStatusIcon("camera.viewfinder", toolTip: "Left ⌘ + Right ⌘ to capture")
 
@@ -54,7 +55,7 @@ final class QuickshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(withTitle: "Retry Shortcut", action: #selector(retryShortcut), keyEquivalent: "")
         menu.addItem(withTitle: "Copy Permission Diagnostics", action: #selector(copyDiagnostics), keyEquivalent: "")
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Quickshot", action: #selector(quit), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quit Snapshot", action: #selector(quit), keyEquivalent: "q")
         for item in menu.items where item.action != nil { item.target = self }
         statusItem.menu = menu
 
@@ -83,13 +84,13 @@ final class QuickshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         hotKeyManager.start(onPress: { [weak self] in
             guard let self else { return }
             recognizedChords += 1
-            NSLog("Quickshot chord recognized; count=%ld; frontmost=%@", recognizedChords,
+            NSLog("Snapshot chord recognized; count=%ld; frontmost=%@", recognizedChords,
                   NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "unknown")
             takeScreenshot()
         }, onStatus: { [weak self] status in
             guard let self else { return }
             shortcutStatus.title = status.rawValue
-            NSLog("Quickshot: %@", status.rawValue)
+            NSLog("Snapshot: %@", status.rawValue)
             #if DEBUG
             if CommandLine.arguments.contains("--permission-diagnostics") {
                 // LaunchServices must be used for permission tests; direct shell launches may
@@ -121,7 +122,7 @@ final class QuickshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func takeScreenshot() {
         guard !capturing else {
-            NSLog("Quickshot capture skipped: previous capture still in progress")
+            NSLog("Snapshot capture skipped: previous capture still in progress")
             return
         }
         capturing = true
@@ -144,11 +145,11 @@ final class QuickshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 setStatusIcon("checkmark", toolTip: "Screenshot path copied: \(screenshotURL.lastPathComponent)")
                 completedCaptures += 1
                 lastCaptureResult = "PNG saved and path copied (\(completedCaptures) total)"
-                NSLog("Quickshot capture succeeded; count=%ld", completedCaptures)
+                NSLog("Snapshot capture succeeded; count=%ld", completedCaptures)
                 captureFeedback.show(image: screenshot.image, on: screenshot.screen, fileURL: screenshotURL)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
                     guard let self, !capturing else { return }
-                    setStatusIcon("camera.viewfinder", toolTip: "Quickshot — Left ⌘ + Right ⌘")
+                    setStatusIcon("camera.viewfinder", toolTip: "Snapshot — Left ⌘ + Right ⌘")
                 }
             } catch {
                 let failure = error as NSError
@@ -156,14 +157,14 @@ final class QuickshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if failure.domain == SCStreamErrorDomain && failure.code == SCStreamError.Code.userDeclined.rawValue {
                     screenStatus.title = "Screen Recording: macOS denied this running build"
                     setStatusIcon("exclamationmark.triangle", toolTip: "Screen access denied — relaunch the signed build and re-authorize if needed")
-                    permissions.show(reason: "macOS denied screen access to this running build. Allow Screen Recording below, then reopen Quickshot if asked.")
+                    permissions.show(reason: "macOS denied screen access to this running build. Allow Screen Recording below, then reopen Snapshot if asked.")
                 } else {
                     setStatusIcon("exclamationmark.triangle", toolTip: error.localizedDescription)
                     if permissions.presentError(title: "Couldn’t capture your screen", detail: error.localizedDescription, retry: true) {
                         DispatchQueue.main.async { [weak self] in self?.takeScreenshot() }
                     }
                 }
-                NSLog("Quickshot capture failed: %@ (%@ %ld)", failure.localizedDescription, failure.domain, failure.code)
+                NSLog("Snapshot capture failed: %@ (%@ %ld)", failure.localizedDescription, failure.domain, failure.code)
             }
         }
     }
@@ -188,8 +189,9 @@ final class QuickshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func cleanupTemporaryScreenshots() {
         do {
             try ScreenshotService.cleanupTemporaryScreenshots()
+            try ScreenshotService.cleanupTemporaryScreenshots(in: ScreenshotService.formerTemporaryDirectory)
         } catch {
-            NSLog("Quickshot temporary screenshot cleanup failed: %@", error.localizedDescription)
+            NSLog("Snapshot temporary screenshot cleanup failed: %@", error.localizedDescription)
         }
     }
 
@@ -203,7 +205,7 @@ final class QuickshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func permissionDiagnostics() -> String {
         """
-        Quickshot permission diagnostics
+        Snapshot permission diagnostics
         Bundle: \(Bundle.main.bundleIdentifier ?? "unknown")
         App: \(Bundle.main.bundleURL.path)
         PID: \(ProcessInfo.processInfo.processIdentifier)
@@ -217,7 +219,7 @@ final class QuickshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Frontmost app: \(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "unknown")
         Global keyboard readiness requires both an Input Monitoring grant and an enabled event tap.
         If Settings shows enabled but this build is denied, stop the app, rebuild with Apple Development signing,
-        remove the old Quickshot permission entries, add this app path, then relaunch.
+        remove the old Snapshot permission entries, add this app path, then relaunch.
         """
     }
 
@@ -241,7 +243,7 @@ final class QuickshotApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func setStatusIcon(_ symbolName: String, toolTip: String) {
-        let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "Quickshot")
+        let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "Snapshot")
         image?.isTemplate = true
         image?.size = NSSize(width: 18, height: 18)
         statusItem.button?.image = image

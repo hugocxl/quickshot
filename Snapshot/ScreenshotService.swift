@@ -13,7 +13,7 @@ enum ScreenshotError: LocalizedError {
         switch self {
         case .displayUnavailable: "The active display could not be found."
         case .outputUnavailable: "The selected screenshots folder is unavailable."
-        case .writeFailed: "Quickshot could not save the screenshot."
+        case .writeFailed: "Snapshot could not save the screenshot."
         }
     }
 }
@@ -33,11 +33,32 @@ enum SaveDestination: String, CaseIterable {
         get { SaveDestination(rawValue: UserDefaults.standard.string(forKey: "saveDestination") ?? "") ?? .desktop }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: "saveDestination") }
     }
+
+    /// Carries the choice over once from the app's former name, unless one was already made here.
+    static func migrateFromFormerName(to defaults: UserDefaults = .standard,
+                                      from former: UserDefaults? = UserDefaults(suiteName: FormerName.bundleIdentifier)) {
+        guard defaults.object(forKey: "saveDestination") == nil,
+              let value = former?.string(forKey: "saveDestination"),
+              SaveDestination(rawValue: value) != nil else { return }
+        defaults.set(value, forKey: "saveDestination")
+    }
+}
+
+/// The app was called Quickshot before 1.8.0: its settings and temporary captures used these names.
+enum FormerName {
+    static let bundleIdentifier = "com.hugocxl.quickshot"
+    static let filePrefix = "Quickshot-"
+    static let folderName = "Quickshot"
 }
 
 struct ScreenshotService {
     static var temporaryDirectory: URL {
-        FileManager.default.temporaryDirectory.appending(path: "Quickshot", directoryHint: .isDirectory)
+        FileManager.default.temporaryDirectory.appending(path: "Snapshot", directoryHint: .isDirectory)
+    }
+
+    /// Where the app saved temporary captures under its former name; they still expire after 24 hours.
+    static var formerTemporaryDirectory: URL {
+        FileManager.default.temporaryDirectory.appending(path: FormerName.folderName, directoryHint: .isDirectory)
     }
 
     @MainActor
@@ -60,7 +81,7 @@ struct ScreenshotService {
         let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: configuration)
 
         let directory = try outputDirectory(for: saveDestination)
-        let fileURL = directory.appending(path: "Quickshot-\(timestamp())-\(UUID().uuidString).png")
+        let fileURL = directory.appending(path: "Snapshot-\(timestamp())-\(UUID().uuidString).png")
         guard let destination = CGImageDestinationCreateWithURL(fileURL as CFURL, UTType.png.identifier as CFString, 1, nil) else {
             throw ScreenshotError.writeFailed
         }
@@ -94,7 +115,8 @@ struct ScreenshotService {
         let files = try manager.contentsOfDirectory(at: directory,
             includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .contentModificationDateKey])
         let cutoff = now.addingTimeInterval(-24 * 60 * 60)
-        for file in files where file.lastPathComponent.hasPrefix("Quickshot-") && file.pathExtension == "png" {
+        for file in files where (file.lastPathComponent.hasPrefix("Snapshot-") || file.lastPathComponent.hasPrefix(FormerName.filePrefix))
+            && file.pathExtension == "png" {
             let values = try file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .contentModificationDateKey])
             guard values.isRegularFile == true, values.isSymbolicLink != true,
                   let modified = values.contentModificationDate, modified <= cutoff else { continue }

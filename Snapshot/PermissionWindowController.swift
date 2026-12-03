@@ -16,7 +16,7 @@ final class PermissionWindowController: NSObject, NSWindowDelegate {
         if panel == nil {
             let panel = NSPanel(contentRect: CGRect(x: 0, y: 0, width: 520, height: 580),
                                 styleMask: [.titled, .closable], backing: .buffered, defer: false)
-            panel.title = "Set up Quickshot"
+            panel.title = "Set up Snapshot"
             panel.titleVisibility = .hidden
             panel.titlebarAppearsTransparent = true
             panel.isReleasedWhenClosed = false
@@ -114,7 +114,7 @@ private struct PermissionSetupView: View {
                     .interpolation(.high)
                     .frame(width: 88, height: 88)
                     .accessibilityHidden(true)
-                Text(model.ready ? "You’re ready to Quickshot." : "A little setup. A lot less friction.")
+                Text(model.ready ? "You’re ready to Snapshot." : "A little setup. A lot less friction.")
                     .font(.system(size: 24, weight: .bold, design: .rounded))
                     .multilineTextAlignment(.center)
                 Text(model.ready
@@ -146,7 +146,7 @@ private struct PermissionSetupView: View {
 
             DisclosureGroup("Already enabled, but not working?", isExpanded: $showRecovery) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("macOS may still remember an older build. Remove Quickshot from the affected permission list, add this running app again, then quit and reopen Quickshot. Follow any restart request from macOS.")
+                    Text("macOS may still remember an older build. Remove Snapshot from the affected permission list, add this running app again, then quit and reopen Snapshot. Follow any restart request from macOS.")
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                     Button("Show This App in Finder", action: model.revealApp)

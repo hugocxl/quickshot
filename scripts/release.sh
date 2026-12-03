@@ -29,18 +29,18 @@ mkdir -p build/release
 OUTPUT="$PWD/build/release"
 STAGING="$(mktemp -d "$OUTPUT/.staging.XXXXXX")"
 trap 'rm -rf "$STAGING"' EXIT
-APP="$STAGING/Quickshot.app"
-xcodebuild -project Quickshot.xcodeproj -scheme Quickshot -configuration Release \
+APP="$STAGING/Snapshot.app"
+xcodebuild -project Snapshot.xcodeproj -scheme Snapshot -configuration Release \
     -destination 'generic/platform=macOS' -derivedDataPath build/release-derived \
     ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
     MARKETING_VERSION="$RELEASE_VERSION" CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" \
     SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES build
-ditto build/release-derived/Build/Products/Release/Quickshot.app "$APP"
+ditto build/release-derived/Build/Products/Release/Snapshot.app "$APP"
 SIGN_ARGS=(--force --sign "$IDENTITY" --options runtime)
 if [ "$IDENTITY" = - ]; then SIGN_ARGS+=(--timestamp=none); else SIGN_ARGS+=(--timestamp); fi
 codesign "${SIGN_ARGS[@]}" "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP"
-ARCHS="$(lipo -archs "$APP/Contents/MacOS/Quickshot")"
+ARCHS="$(lipo -archs "$APP/Contents/MacOS/Snapshot")"
 [[ " $ARCHS " == *' arm64 '* && " $ARCHS " == *' x86_64 '* ]]
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "$RELEASE_VERSION"
 if [ "$IDENTITY" != - ]; then
@@ -62,14 +62,14 @@ if [ "$IDENTITY" != - ] && [ "${#NOTARY_ARGS[@]}" -gt 0 ]; then
 else
     echo 'Local inspection package: notarization was skipped.'
 fi
-NAME="Quickshot-$RELEASE_VERSION-universal.zip"
+NAME="Snapshot-$RELEASE_VERSION-universal.zip"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$STAGING/$NAME"
 # Verify the actual distributed ZIP, including the signature and stapled ticket.
 mkdir "$STAGING/unpacked"
 ditto -x -k "$STAGING/$NAME" "$STAGING/unpacked"
-codesign --verify --deep --strict --verbose=2 "$STAGING/unpacked/Quickshot.app"
+codesign --verify --deep --strict --verbose=2 "$STAGING/unpacked/Snapshot.app"
 if [ "$IDENTITY" != - ] && [ "${#NOTARY_ARGS[@]}" -gt 0 ]; then
-    xcrun stapler validate "$STAGING/unpacked/Quickshot.app"
+    xcrun stapler validate "$STAGING/unpacked/Snapshot.app"
 fi
 (cd "$STAGING" && shasum -a 256 "$NAME" > "$NAME.sha256")
 mv "$STAGING/$NAME" "$STAGING/$NAME.sha256" "$OUTPUT/"

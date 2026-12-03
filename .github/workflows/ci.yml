@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: quickshot-ci-${{ github.ref }}
+  group: snapshot-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

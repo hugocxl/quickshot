@@ -1,12 +1,14 @@
-# Quickshot
+# Snapshot
 
 ### Your screen. One gesture. Ready to paste.
 
+_Formerly Quickshot._
+
 **A small, native screenshot utility for Mac.** Press both Command keys to capture the screen under your pointer as a full-resolution PNG and put its file path on your clipboard, ready to paste into your terminal, coding agent, or any tool that accepts images.
 
-[Visit the website](https://hugocxl.github.io/quickshot/) · [Read the docs](https://hugocxl.github.io/quickshot/docs.html) · [Download for macOS](https://github.com/hugocxl/quickshot/releases)
+[Visit the website](https://snapshot.hugocxl.com/) · [Read the docs](https://snapshot.hugocxl.com/docs.html) · [Download for macOS](https://github.com/hugocxl/snapshot/releases)
 
-[![Three steps: press both Command keys, capture the screen, paste the path](.github/preview.png)](https://hugocxl.github.io/quickshot/)
+[![Three steps: press both Command keys, capture the screen, paste the path](.github/preview.png)](https://snapshot.hugocxl.com/)
 
 ## Highlights
 
@@ -32,7 +34,7 @@ Website (self-contained in `website/`):
 cd website && npm ci && npm run build:site && npm run check:site
 ```
 
-Linked Git worktrees automatically get an isolated bundle ID (`com.hugocxl.quickshot-dev.<hash>`) and DerivedData so parallel worktrees never collide.
+Linked Git worktrees automatically get an isolated bundle ID (`com.hugocxl.snapshot-dev.<hash>`) and DerivedData so parallel worktrees never collide.
 
 ## Releases
 
@@ -42,4 +44,4 @@ Signing and notarization credentials are shared by every macOS app and synced fr
 
 ## License
 
-Quickshot's code and original icon are [MIT licensed](LICENSE). Bundled WhiteSur artwork keeps its original [credits and GPLv3 license](Quickshot/IconCredits.txt). Made by [Hugo](https://github.com/hugocxl).
+Snapshot's code and original icon are [MIT licensed](LICENSE). Bundled WhiteSur artwork keeps its original [credits and GPLv3 license](Snapshot/IconCredits.txt). Made by [Hugo](https://github.com/hugocxl).

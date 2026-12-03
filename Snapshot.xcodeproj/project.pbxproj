@@ -7,26 +7,26 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		A10000000000000000000001 /* Quickshot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Quickshot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000001 /* Snapshot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Snapshot.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		A10000000000000000000012 /* Exceptions for "Quickshot" folder in "Quickshot" target */ = {
+		A10000000000000000000012 /* Exceptions for "Snapshot" folder in "Snapshot" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = A10000000000000000000007 /* Quickshot */;
+			target = A10000000000000000000007 /* Snapshot */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A10000000000000000000004 /* Quickshot */ = {
+		A10000000000000000000004 /* Snapshot */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				A10000000000000000000012 /* Exceptions for "Quickshot" folder in "Quickshot" target */,
+				A10000000000000000000012 /* Exceptions for "Snapshot" folder in "Snapshot" target */,
 			);
-			path = Quickshot;
+			path = Snapshot;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -45,7 +45,7 @@
 		A10000000000000000000005 = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000004 /* Quickshot */,
+				A10000000000000000000004 /* Snapshot */,
 				A10000000000000000000006 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -53,7 +53,7 @@
 		A10000000000000000000006 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000001 /* Quickshot.app */,
+				A10000000000000000000001 /* Snapshot.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -61,9 +61,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A10000000000000000000007 /* Quickshot */ = {
+		A10000000000000000000007 /* Snapshot */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A10000000000000000000008 /* Build configuration list for PBXNativeTarget "Quickshot" */;
+			buildConfigurationList = A10000000000000000000008 /* Build configuration list for PBXNativeTarget "Snapshot" */;
 			buildPhases = (
 				A10000000000000000000009 /* Sources */,
 				A1000000000000000000000A /* Frameworks */,
@@ -74,13 +74,13 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000004 /* Quickshot */,
+				A10000000000000000000004 /* Snapshot */,
 			);
-			name = Quickshot;
+			name = Snapshot;
 			packageProductDependencies = (
 			);
-			productName = Quickshot;
-			productReference = A10000000000000000000001 /* Quickshot.app */;
+			productName = Snapshot;
+			productReference = A10000000000000000000001 /* Snapshot.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -98,7 +98,7 @@
 					};
 				};
 			};
-			buildConfigurationList = A1000000000000000000000D /* Build configuration list for PBXProject "Quickshot" */;
+			buildConfigurationList = A1000000000000000000000D /* Build configuration list for PBXProject "Snapshot" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -112,7 +112,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A10000000000000000000007 /* Quickshot */,
+				A10000000000000000000007 /* Snapshot */,
 			);
 		};
 /* End PBXProject section */
@@ -189,13 +189,13 @@
 				DEVELOPMENT_TEAM = JFMWLVS6WR;
 				ENABLE_DEBUG_DYLIB = NO;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Quickshot/Info.plist;
+				INFOPLIST_FILE = Snapshot/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.hugocxl.quickshot;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hugocxl.snapshot;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 6.0;
 			};
@@ -212,13 +212,13 @@
 				DEVELOPMENT_TEAM = JFMWLVS6WR;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = Quickshot/Info.plist;
+				INFOPLIST_FILE = Snapshot/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.hugocxl.quickshot;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hugocxl.snapshot;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 6.0;
 			};
@@ -227,7 +227,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A10000000000000000000008 /* Build configuration list for PBXNativeTarget "Quickshot" */ = {
+		A10000000000000000000008 /* Build configuration list for PBXNativeTarget "Snapshot" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A10000000000000000000010 /* Debug */,
@@ -236,7 +236,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A1000000000000000000000D /* Build configuration list for PBXProject "Quickshot" */ = {
+		A1000000000000000000000D /* Build configuration list for PBXProject "Snapshot" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A1000000000000000000000E /* Debug */,
