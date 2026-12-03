@@ -1,8 +1,13 @@
 Snapshot app icon
 
-Original abstract capture artwork created for Snapshot, November 16, 2026.
+Original artwork created for Snapshot, December 3, 2026, as part of the @hugocxl app icon family
+(rendered by app-icons/generate.py in https://github.com/hugocxl/design).
 Source: Snapshot-icon.svg
 License: MIT, like the Snapshot application source.
+
+Earlier Snapshot app icon
+
+Original abstract capture artwork created for Snapshot, November 16, 2026.
 
 Previous Snapshot app icon
 

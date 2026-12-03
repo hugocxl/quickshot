@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 - 2026-12-03
+
+### Changed
+
+- Snapshot has a new app icon.
+
 ## 1.8.0 - 2026-12-03
 
 ### Changed
