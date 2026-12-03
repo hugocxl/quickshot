@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 - 2026-12-03
+
+### Changed
+
+- The website uses @hugocxl/design 0.1.1, with code set in the system monospace font.
+
 ## 1.6.1 - 2026-12-03
 
 ### Changed
