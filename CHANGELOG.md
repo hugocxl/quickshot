@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1 - 2026-12-03
+
+### Changed
+
+- Builds and releases run on the shared pipeline from its new home in hugocxl/workflows.
+
 ## 1.6.0 - 2026-12-03
 
 ### Changed
