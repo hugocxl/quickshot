@@ -17,7 +17,7 @@ jobs:
       contents: write
     # Pinned: this job holds the signing, notarization and update-feed keys.
     # Review hugocxl/workflows' changes before moving the pin to a newer commit.
-    uses: hugocxl/workflows/.github/workflows/reusable-release-macos.yml@e6386e4fea2fdd56ff3b06349e1ae48a7bcd3f20 # main, 2026-12-03
+    uses: hugocxl/workflows/.github/workflows/reusable-release-macos.yml@baee73ee3a484d656d1b270ae134c43f13990408 # main, 2026-12-04
     with:
       app-name: Snapshot
       timeout-minutes: 60
